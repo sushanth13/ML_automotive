@@ -7,12 +7,12 @@
                     <span class="hero-eyebrow">Operating guide</span>
                     <h1>How to use the predictor and read the output</h1>
                     <p>
-                        This guide replaces the help popup with a proper full-page reference for demos, onboarding,
-                        and everyday usage.
+                        Quick reference for running lead predictions, interpreting probability scores,
+                        and choosing the right outreach threshold.
                     </p>
                     <div class="hero-actions">
                         <a class="button-link" href="/">Back to dashboard</a>
-                        <a class="button-secondary" href="/insights">See action rules</a>
+                        <a class="button-secondary" href="/model-analytics">See threshold curve</a>
                     </div>
                 </div>
 
@@ -20,7 +20,7 @@
                     <h3>Best use case</h3>
                     <div class="hero-card-value">Prioritize</div>
                     <p class="hero-card-copy">
-                        Treat the score as a prioritization aid for lead routing and follow-up urgency.
+                        Rank incoming touchpoints by conversion score rather than relying on a hard 50% cutoff.
                     </p>
                 </aside>
             </div>
@@ -30,39 +30,46 @@
             <section class="step-grid">
                 <article class="step-card">
                     <h3>1. Enter the lead details</h3>
-                    <p>Choose a vehicle segment, shopper intent band, powertrain type, engagement recency, and intent score.</p>
+                    <p>Choose vehicle segment, shopper intent decile (1–10), powertrain focus, and days since last engagement.</p>
                 </article>
                 <article class="step-card">
-                    <h3>2. Run the prediction</h3>
-                    <p>Click Analyze Lead to send the form payload to the FastAPI prediction endpoint.</p>
+                    <h3>2. Auto-derived features</h3>
+                    <p>The server automatically computes <span class="mono">recent_engagement_flag</span>, <span class="mono">high_intent_flag</span>, and <span class="mono">intent_engagement_score</span>.</p>
                 </article>
                 <article class="step-card">
-                    <h3>3. Read probability and badge</h3>
-                    <p>The probability shows the model confidence, while the badge gives a quick high or low likelihood summary.</p>
+                    <h3>3. Read probability &amp; tier</h3>
+                    <p>Compare the probability against the active OOF-tuned threshold (0.467) to assign Low, Medium, or High Priority.</p>
                 </article>
                 <article class="step-card">
-                    <h3>4. Use analytics pages</h3>
-                    <p>Open the separate analytics and insight pages whenever you need more context behind the score.</p>
+                    <h3>4. Retrain &amp; test easily</h3>
+                    <p>Run <span class="mono">python run_ml_pipeline.py</span> to retrain on all 63,856 rows and <span class="mono">python -m unittest discover</span> to verify.</p>
                 </article>
             </section>
 
             <section class="section-grid two">
                 <article class="panel">
                     <div class="panel-title">
-                        <h2>Output interpretation</h2>
+                        <h2>Priority tier definitions</h2>
                     </div>
                     <div class="list-grid">
                         <div class="list-row">
                             <div>
-                                <strong>High likelihood</strong>
-                                <span>Good candidate for rapid follow-up, richer offers, and stronger human attention.</span>
+                                <strong>High Priority (≥ 0.595)</strong>
+                                <span>Top 20% of scored leads (39.4% historical conversion, 1.62× lift). Best for rapid human follow-up.</span>
                             </div>
-                            <span class="chip success">Prioritize</span>
+                            <span class="chip success">Fast lane</span>
                         </div>
                         <div class="list-row">
                             <div>
-                                <strong>Low likelihood</strong>
-                                <span>Better suited to lower-cost nurture sequences until intent and recency improve.</span>
+                                <strong>Medium Priority (0.467 – 0.595)</strong>
+                                <span>Above the F1-optimal threshold; include in active outreach and personalized CRM campaigns.</span>
+                            </div>
+                            <span class="chip warning">Engage</span>
+                        </div>
+                        <div class="list-row">
+                            <div>
+                                <strong>Low Priority (&lt; 0.467)</strong>
+                                <span>Lower conversion odds; suitable for low-cost automated nurture until intent rises.</span>
                             </div>
                             <span class="chip danger">Nurture</span>
                         </div>
@@ -70,16 +77,17 @@
                 </article>
 
                 <article class="note">
-                    <strong>Practical reminder</strong>
+                    <strong>Why not use a 0.50 cutoff or raw accuracy?</strong>
                     <p>
-                        A model score is strongest when paired with business context. Dealer availability, campaign goals,
-                        inventory realities, and timing should still shape the final outreach decision.
+                        Only 24.3% of touchpoints convert. An unbalanced model at threshold 0.50 can achieve
+                        75.8% accuracy while missing 99% of positive buyers. Tuning the threshold on out-of-fold
+                        validation predictions lifts recall to <strong>67.4%</strong> (catching 2,096 of 3,108 test positives).
                     </p>
                 </article>
             </section>
         </div>
 
         <div class="page-footer">
-            Full-page usage guide for prediction flow and result interpretation.
+            Full-page usage guide for prediction flow, priority tiers, and local commands.
         </div>
 {% endblock %}

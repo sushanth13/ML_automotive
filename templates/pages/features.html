@@ -5,10 +5,12 @@
             <div class="hero-grid">
                 <div>
                     <span class="hero-eyebrow">Input dictionary</span>
-                    <h1>Lead Classification Features and Attributes</h1>
+                    <h1>Lead Classification Features &amp; Attributes</h1>
                     <p>
-                        This page expands the old feature popup into a full reference sheet so the scoring
-                        inputs, field types, and default pipeline assumptions are easier to review.
+                        The scoring pipeline uses 25 features (2 raw numeric, 4 engineered, and 19 categorical).
+                        Both training (<span class="mono">run_ml_pipeline.py</span>) and online inference
+                        (<span class="mono">app.py</span>) import <span class="mono">features.py</span> so every
+                        derived attribute is computed identically.
                     </p>
                     <div class="hero-actions">
                         <a class="button-link" href="/">Back to dashboard</a>
@@ -20,8 +22,8 @@
                     <h3>Scoring inputs</h3>
                     <div class="hero-card-value">25</div>
                     <p class="hero-card-copy">
-                        The prediction payload combines user-entered lead signals with locked defaults that preserve
-                        the same schema used during model training.
+                        6 numeric (including 4 derived server-side) + 19 one-hot encoded categorical attributes
+                        across 63,856 marketing touchpoints.
                     </p>
                 </aside>
             </div>
@@ -30,62 +32,48 @@
         <div class="section-grid">
             <section class="panel">
                 <div class="panel-title">
-                    <h2>Primary feature table</h2>
-                    <span class="chip">Live scoring schema</span>
+                    <h2>Core &amp; engineered numeric features</h2>
+                    <span class="chip">Shared schema</span>
                 </div>
-                <p class="muted">
-                    The dashboard exposes the fields below directly, while the remaining pipeline attributes are filled
-                    in automatically to keep the request structure consistent.
-                </p>
                 <div class="table-wrap" style="margin-top:20px;">
                     <table>
                         <thead>
                             <tr>
                                 <th>Attribute name</th>
-                                <th>Type</th>
-                                <th>Description</th>
+                                <th>Source</th>
+                                <th>Formula / Range</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td class="mono">vehicle_segment</td>
-                                <td>categorical</td>
-                                <td>Vehicle class focus such as crossover, sedan, pickup, or EV-oriented segments.</td>
-                            </tr>
-                            <tr>
                                 <td class="mono">shopper_intent_decile</td>
-                                <td>numeric</td>
-                                <td>Intent band from 1 to 10. Higher values indicate stronger active shopping behavior.</td>
-                            </tr>
-                            <tr>
-                                <td class="mono">powertrain_focus</td>
-                                <td>categorical</td>
-                                <td>Primary propulsion preference such as ICE, hybrid, PHEV, or BEV.</td>
+                                <td>Raw input</td>
+                                <td>Integer 1–10. Strongest single numeric signal (decile 10 converts at 35.2% vs 17.3% at decile 1).</td>
                             </tr>
                             <tr>
                                 <td class="mono">days_since_last_brand_engagement</td>
-                                <td>numeric</td>
-                                <td>Recency of the latest digital or dealer interaction with the brand.</td>
+                                <td>Raw input</td>
+                                <td>Days since last interaction (dataset range: 15–67 days, mean 38.0 days).</td>
+                            </tr>
+                            <tr>
+                                <td class="mono">recent_engagement_flag</td>
+                                <td>Derived</td>
+                                <td><span class="mono">1 if days &lt;= 30 else 0</span> (recomputed automatically server-side).</td>
+                            </tr>
+                            <tr>
+                                <td class="mono">high_intent_flag</td>
+                                <td>Derived</td>
+                                <td><span class="mono">1 if shopper_intent_decile &gt;= 8 else 0</span> (recomputed automatically server-side).</td>
                             </tr>
                             <tr>
                                 <td class="mono">intent_engagement_score</td>
-                                <td>numeric</td>
-                                <td>Composite engagement score representing lead quality across multiple touchpoints.</td>
+                                <td>Derived</td>
+                                <td><span class="mono">shopper_intent_decile / (days_since_last_brand_engagement + 1)</span>.</td>
                             </tr>
                             <tr>
-                                <td class="mono">market_region_tier</td>
-                                <td>categorical</td>
-                                <td>Market context such as major metro, suburban, or smaller regional zones.</td>
-                            </tr>
-                            <tr>
-                                <td class="mono">competitive_conquest_intensity_band</td>
-                                <td>categorical</td>
-                                <td>Competitive market pressure faced by the targeted nameplate or segment.</td>
-                            </tr>
-                            <tr>
-                                <td class="mono">days_supply_inventory_proxy_band</td>
-                                <td>categorical</td>
-                                <td>Supply availability signal that helps separate constrained and balanced markets.</td>
+                                <td class="mono">activity_month_num</td>
+                                <td>Derived / input</td>
+                                <td>Calendar month integer 1–12 extracted from <span class="mono">activity_month</span> (defaults to 6).</td>
                             </tr>
                         </tbody>
                     </table>
@@ -95,42 +83,54 @@
             <section class="section-grid two">
                 <article class="panel">
                     <div class="panel-title">
-                        <h2>Locked defaults</h2>
+                        <h2>Locked categorical defaults</h2>
                     </div>
                     <p class="muted">
-                        These fields are applied automatically so every prediction request remains aligned with the training pipeline.
+                        When a caller submits only the core lead inputs, the API fills the remaining categorical
+                        fields with these defaults so every request matches the training schema.
                     </p>
                     <div class="pill-list">
                         <span class="pill">model_year_position: Current Model Year</span>
                         <span class="pill">primary_channel: Paid Social</span>
                         <span class="pill">secondary_channel_syndicated_flag: No</span>
+                        <span class="pill">market_region_tier: US – Major Metro</span>
                         <span class="pill">nameplate_lifecycle_stage: Steady State</span>
+                        <span class="pill">incentive_program_pressure_band: Moderate APR / Cash</span>
+                        <span class="pill">competitive_conquest_intensity_band: Moderate</span>
+                        <span class="pill">days_supply_inventory_proxy_band: Balanced</span>
+                        <span class="pill">auto_loan_rate_environment_band: Adverse – Rising APR</span>
+                        <span class="pill">personalization_depth_band: Segmented</span>
                         <span class="pill">dealer_cosponsored_local_campaign_flag: No</span>
+                        <span class="pill">major_auto_show_or_event_window_flag: No</span>
+                        <span class="pill">ev_adoption_maturity_region_band: Growing</span>
+                        <span class="pill">ad_frequency_saturation_risk_band: Typical</span>
+                        <span class="pill">certified_preowned_vs_new_intent_context: New Vehicle Focus</span>
                         <span class="pill">credit_availability_consumer_stress_band: Benign</span>
+                        <span class="pill">multicultural_locale_creative_match_flag: No</span>
                     </div>
                 </article>
 
                 <article class="panel">
                     <div class="panel-title">
-                        <h2>Why this matters</h2>
+                        <h2>Train/serve parity fix</h2>
                     </div>
                     <div class="list-grid">
                         <div class="list-row">
                             <div>
-                                <strong>Schema parity</strong>
-                                <span>Keeps production requests shaped like the data used to train the classifier.</span>
+                                <strong>Fixed score scaling</strong>
+                                <span>Previously <span class="mono">app.py</span> divided <span class="mono">intent_engagement_score</span> by 100 instead of computing <span class="mono">intent / (days + 1)</span>.</span>
                             </div>
                         </div>
                         <div class="list-row">
                             <div>
-                                <strong>Fewer runtime errors</strong>
-                                <span>Prevents missing-field problems when users only enter the core lead signals.</span>
+                                <strong>Fixed hardcoded flags</strong>
+                                <span>Previously <span class="mono">recent_engagement_flag</span> and <span class="mono">high_intent_flag</span> were hardcoded to <span class="mono">"0"</span>.</span>
                             </div>
                         </div>
                         <div class="list-row">
                             <div>
-                                <strong>Cleaner demos</strong>
-                                <span>Business users can focus on the handful of inputs they actually control.</span>
+                                <strong>No IQR truncation</strong>
+                                <span>All 63,856 rows are retained for training instead of dropping valid leads with recency &lt; 22 days.</span>
                             </div>
                         </div>
                     </div>
@@ -139,6 +139,6 @@
         </div>
 
         <div class="page-footer">
-            Full-page feature reference for the scoring form and pipeline defaults.
+            Full-page feature reference synced with <span class="mono">features.py</span>.
         </div>
 {% endblock %}

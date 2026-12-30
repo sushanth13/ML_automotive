@@ -4,23 +4,24 @@
 <section class="hero">
             <div class="hero-grid">
                 <div>
-                    <span class="hero-eyebrow">Decision support</span>
-                    <h1>Lead Conversion Insights and Operating Rules</h1>
+                    <span class="hero-eyebrow">Empirical findings</span>
+                    <h1>Lead Conversion Insights from 63,856 Touchpoints</h1>
                     <p>
-                        The old insight popup now lives on its own page so sales and marketing teams can read the
-                        guidance clearly during planning sessions and stakeholder reviews.
+                        Key conversion patterns measured directly across the full dataset
+                        (<span class="mono">2022-01</span> to <span class="mono">2025-12</span>, baseline
+                        milestone rate <strong>24.3%</strong>).
                     </p>
                     <div class="hero-actions">
                         <a class="button-link" href="/">Back to dashboard</a>
-                        <a class="button-secondary" href="/guide">Open user guide</a>
+                        <a class="button-secondary" href="/model-analytics">See model metrics</a>
                     </div>
                 </div>
 
                 <aside class="hero-card">
-                    <h3>Core finding</h3>
-                    <div class="hero-card-value">45%</div>
+                    <h3>Top-decile lift</h3>
+                    <div class="hero-card-value">1.79×</div>
                     <p class="hero-card-copy">
-                        EV and hybrid-oriented shoppers move through the funnel faster when intent and engagement signals both trend high.
+                        Top 10% scored leads convert at <strong>43.6%</strong> vs the 24.3% overall baseline.
                     </p>
                 </aside>
             </div>
@@ -30,34 +31,34 @@
             <section class="insight-grid">
                 <article class="insight-card panel">
                     <div class="accent-line"></div>
-                    <h3>Engagement recency wins</h3>
+                    <h3>Intent deciles drive big spread</h3>
                     <p>
-                        Leads touched within roughly five days retain much stronger conversion potential.
-                        Recency should remain one of the first fields reviewed before allocating premium sales effort.
+                        Shopper intent decile 10 converts at <strong>35.2%</strong> compared with <strong>17.3%</strong>
+                        at decile 1, with a notable step-up beginning at decile 8 (<strong>31.0%</strong>).
                     </p>
                 </article>
                 <article class="insight-card panel">
                     <div class="accent-line"></div>
-                    <h3>Intent score above 80</h3>
+                    <h3>Personalization pays off</h3>
                     <p>
-                        High-intent shoppers are better candidates for direct follow-up, higher-touch CRM routing,
-                        and offer sequencing that assumes near-term readiness.
+                        <strong>1:1 Next-Best-Offer</strong> touchpoints convert at <strong>29.0%</strong> vs
+                        <strong>24.2%</strong> for Segmented and <strong>21.2%</strong> for Generic (+7.8 pp lift).
                     </p>
                 </article>
                 <article class="insight-card panel">
                     <div class="accent-line"></div>
-                    <h3>Creative matching matters</h3>
+                    <h3>Watch ad fatigue risk</h3>
                     <p>
-                        Regional and multicultural creative alignment can improve response quality, especially in large
-                        metro markets where audience fit affects campaign efficiency.
+                        <strong>High Fatigue Risk</strong> drops conversion to <strong>19.4%</strong>, compared with
+                        <strong>25.3%</strong> for Typical exposure (-5.8 pp penalty).
                     </p>
                 </article>
                 <article class="insight-card panel">
                     <div class="accent-line"></div>
-                    <h3>Protect outreach budgets</h3>
+                    <h3>Creative match &amp; EV demand</h3>
                     <p>
-                        Use the classifier as a prioritization tool. Better ranking quality means expensive outreach
-                        can stay focused on leads most likely to respond.
+                        Multicultural creative match averages <strong>26.0%</strong> vs <strong>23.1%</strong> without.
+                        BEV leads convert at <strong>26.1%</strong> vs <strong>23.4%</strong> for ICE.
                     </p>
                 </article>
             </section>
@@ -65,39 +66,46 @@
             <section class="section-grid two">
                 <article class="panel">
                     <div class="panel-title">
-                        <h2>Recommended operating rhythm</h2>
+                        <h2>Best-performing channels &amp; segments</h2>
                     </div>
-                    <div class="step-grid">
-                        <div class="step-card">
-                            <h3>1. Score daily</h3>
-                            <p>Run fresh leads through the dashboard as soon as campaign and CRM events are updated.</p>
+                    <div class="list-grid">
+                        <div class="list-row">
+                            <div>
+                                <strong>OEM Website / App &amp; Paid Search</strong>
+                                <span>Highest channel conversion rates at 26.9% each.</span>
+                            </div>
+                            <span class="chip success">26.9%</span>
                         </div>
-                        <div class="step-card">
-                            <h3>2. Escalate high intent</h3>
-                            <p>Route high-scoring leads into fast-response workflows instead of pooled nurture queues.</p>
+                        <div class="list-row">
+                            <div>
+                                <strong>EV Crossover segment</strong>
+                                <span>Top vehicle segment at 26.4%, followed by Full-Size Pickup (24.9%).</span>
+                            </div>
+                            <span class="chip success">26.4%</span>
                         </div>
-                        <div class="step-card">
-                            <h3>3. Watch stale leads</h3>
-                            <p>Increase urgency once recency drifts, or accept that predicted conversion probability will soften.</p>
-                        </div>
-                        <div class="step-card">
-                            <h3>4. Re-check monthly</h3>
-                            <p>Use the analytics pages to review whether model quality or market pressure assumptions changed.</p>
+                        <div class="list-row">
+                            <div>
+                                <strong>Auto Show / Experiential</strong>
+                                <span>Lowest channel rate at 21.6% (smallest volume: 2,656 rows).</span>
+                            </div>
+                            <span class="chip">21.6%</span>
                         </div>
                     </div>
                 </article>
 
                 <article class="note">
-                    <strong>Business takeaway</strong>
+                    <strong>How to use the model responsibly</strong>
                     <p>
-                        This system works best when teams use it as a ranking and prioritization layer, not as a fully
-                        autonomous decision engine. Pair the model score with campaign context and dealer follow-up capacity.
+                        With a ROC-AUC around <strong>0.64</strong> across all model families, the score is a
+                        <strong>prioritization and ranking signal</strong>—not an automated rejection gate.
+                        Use the threshold (0.467) to capture ~67% of buyers, or target the Top 20% queue for
+                        high-touch sales follow-up (39.4% conversion, 1.62× lift).
                     </p>
                 </article>
             </section>
         </div>
 
         <div class="page-footer">
-            Full-page strategy view for conversion guidance and action rules.
+            All figures computed directly from the 63,856-row dataset via <span class="mono">run_ml_pipeline.py</span>.
         </div>
 {% endblock %}

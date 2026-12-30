@@ -4,71 +4,82 @@
 <section class="hero">
             <div class="hero-grid">
                 <div>
-                    <span class="hero-eyebrow">Full analytics page</span>
-                    <h1>Model Comparative Analytics Leaderboard</h1>
+                    <span class="hero-eyebrow">Cross-validated evaluation</span>
+                    <h1>Model Selection &amp; Imbalanced-Class Metrics</h1>
                     <p>
-                        This view replaces the old popup with a full-width page so the comparison table,
-                        champion model callout, and scoring notes are easier to read during demos and analysis.
+                        Because only 24.3% of touchpoints achieve a qualified milestone, raw accuracy is misleading:
+                        a majority-class Dummy Classifier scores 75.7% accuracy with 0.0% recall. Models are compared
+                        using 5-fold stratified CV ROC-AUC, PR-AUC, Balanced Accuracy, Recall, and F1-Score at an
+                        out-of-fold tuned decision threshold.
                     </p>
                     <div class="hero-actions">
                         <a class="button-link" href="/">Back to dashboard</a>
-                        <a class="button-secondary" href="/features">Review feature inputs</a>
+                        <a class="button-secondary" href="/features">Review feature schema</a>
                     </div>
                 </div>
 
                 <aside class="hero-card">
-                    <h3>Champion model</h3>
-                    <div id="champion-model-name" class="hero-card-value">Loading...</div>
+                    <h3>Selected champion</h3>
+                    <div id="champion-model-name" class="hero-card-value" style="font-size:1.35rem;line-height:1.25;">Loading...</div>
                     <p id="champion-model-copy" class="hero-card-copy">
-                        Pulling live model comparison metrics from the FastAPI analytics endpoint.
+                        Pulling live metrics from the FastAPI analytics endpoint.
                     </p>
                 </aside>
             </div>
         </section>
 
         <div class="section-grid">
-            <section class="stats-grid">
+            <section class="stats-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
                 <article class="stat-card">
-                    <h3>Best accuracy</h3>
-                    <div id="best-accuracy" class="stat-value">--</div>
-                    <p class="stat-copy">Highest accuracy score returned in the current comparison set.</p>
+                    <h3>Champion Recall</h3>
+                    <div id="champion-recall" class="stat-value">--</div>
+                    <p class="stat-copy">Share of true milestones captured (up from 2.1% on the unbalanced 0.50 baseline).</p>
                 </article>
                 <article class="stat-card">
-                    <h3>Champion F1-score</h3>
-                    <div id="best-f1" class="stat-value">--</div>
-                    <p class="stat-copy">The active model is optimized for balanced precision and recall.</p>
+                    <h3>Champion F1-Score</h3>
+                    <div id="champion-f1" class="stat-value">--</div>
+                    <p class="stat-copy">Harmonic mean of precision and recall at the OOF-tuned threshold.</p>
                 </article>
                 <article class="stat-card">
-                    <h3>Best ROC-AUC</h3>
-                    <div id="best-roc-auc" class="stat-value">--</div>
-                    <p class="stat-copy">Measures ranking quality between positive and negative lead outcomes.</p>
+                    <h3>ROC-AUC</h3>
+                    <div id="champion-roc-auc" class="stat-value">--</div>
+                    <p class="stat-copy">Probability a positive lead ranks above a negative lead (0.50 = random).</p>
+                </article>
+                <article class="stat-card">
+                    <h3>PR-AUC (Avg Prec)</h3>
+                    <div id="champion-pr-auc" class="stat-value">--</div>
+                    <p class="stat-copy">Precision-recall ranking quality (0.243 = random baseline).</p>
                 </article>
             </section>
 
             <section class="panel">
                 <div class="panel-title">
-                    <h2>Live comparison table</h2>
+                    <h2>Live model comparison (held-out test set, n = 12,772)</h2>
                     <span id="analytics-status" class="chip">Loading metrics</span>
                 </div>
                 <p class="muted">
-                    The champion row is highlighted below. Values are loaded directly from
-                    <span class="mono">/api/analytics</span> so this page stays aligned with the dataset and scoring files used by the dashboard.
+                    Each model's decision threshold is tuned strictly on 5-fold out-of-fold training probabilities to
+                    prevent test leakage. Compare the <strong>Unbalanced Baseline</strong> and <strong>Dummy</strong>
+                    rows against the balanced models to see why accuracy alone cannot guide selection.
                 </p>
                 <div class="table-wrap" style="margin-top:20px;">
                     <table>
                         <thead>
                             <tr>
                                 <th>Classifier model</th>
+                                <th>Threshold</th>
                                 <th>Accuracy</th>
+                                <th>Bal. Acc</th>
                                 <th>Precision</th>
                                 <th>Recall</th>
-                                <th>F1-score</th>
+                                <th>F1-Score</th>
                                 <th>ROC-AUC</th>
+                                <th>PR-AUC</th>
                             </tr>
                         </thead>
                         <tbody id="analytics-table-body">
                             <tr>
-                                <td colspan="6">Loading model metrics...</td>
+                                <td colspan="9">Loading model metrics...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -78,42 +89,104 @@
             <section class="section-grid two">
                 <article class="panel">
                     <div class="panel-title">
-                        <h2>Top feature signals</h2>
+                        <h2>Champion confusion matrix (test set)</h2>
                     </div>
-                    <p class="muted">
-                        These are the strongest features currently coming back from the feature importance export.
-                    </p>
-                    <div id="top-feature-pills" class="pill-list">
-                        <span class="pill">Loading...</span>
+                    <p class="muted">Exact outcome counts on 12,772 unseen touchpoints at the active threshold.</p>
+                    <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);margin-top:16px;">
+                        <div class="stat-card">
+                            <h3>True Positives (TP)</h3>
+                            <div id="cm-tp" class="stat-value">--</div>
+                            <p class="stat-copy">Converted leads correctly prioritized.</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>False Negatives (FN)</h3>
+                            <div id="cm-fn" class="stat-value">--</div>
+                            <p class="stat-copy">Converted leads missed below threshold.</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>False Positives (FP)</h3>
+                            <div id="cm-fp" class="stat-value">--</div>
+                            <p class="stat-copy">Non-converters prioritized for outreach.</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>True Negatives (TN)</h3>
+                            <div id="cm-tn" class="stat-value">--</div>
+                            <p class="stat-copy">Non-converters correctly deprioritized.</p>
+                        </div>
                     </div>
                 </article>
 
                 <article class="panel">
                     <div class="panel-title">
-                        <h2>How to read this page</h2>
+                        <h2>Temporal validation &amp; top permutation signals</h2>
                     </div>
-                    <div class="list-grid">
-                        <div class="list-row">
-                            <div>
-                                <strong>ROC-AUC</strong>
-                                <span>Higher scores indicate stronger ranking power across buyer and non-buyer classes.</span>
-                            </div>
-                            <span class="chip">Ranking metric</span>
-                        </div>
-                        <div class="list-row">
-                            <div>
-                                <strong>F1-score</strong>
-                                <span>Useful when you want a balanced signal across precision and recall for outreach decisions.</span>
-                            </div>
-                            <span class="chip success">Operational metric</span>
-                        </div>
+                    <p id="temporal-summary" class="muted">Loading temporal validation check...</p>
+                    <h3 style="margin-top:18px;font-size:0.95rem;">Top 10 features (permutation AUC drop)</h3>
+                    <div id="top-feature-pills" class="pill-list" style="margin-top:10px;">
+                        <span class="pill">Loading...</span>
                     </div>
                 </article>
+            </section>
+
+            <section class="panel">
+                <div class="panel-title">
+                    <h2>Top-K lead prioritization lift (test set)</h2>
+                </div>
+                <p class="muted">
+                    When sales capacity is limited, ranking leads by score concentrates converters near the top of the queue
+                    relative to the 24.3% random baseline.
+                </p>
+                <div class="table-wrap" style="margin-top:16px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Segment</th>
+                                <th>Leads contacted</th>
+                                <th>Positives captured</th>
+                                <th>Conversion rate</th>
+                                <th>Total recall captured</th>
+                                <th>Lift vs random</th>
+                                <th>Min score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lift-table-body">
+                            <tr><td colspan="7">Loading lift table...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-title">
+                    <h2>Decision threshold trade-off (champion model)</h2>
+                </div>
+                <p class="muted">
+                    Lower thresholds capture more positive leads (higher recall) at the cost of contacting more leads.
+                    The active threshold maximizes F1-score on out-of-fold validation predictions.
+                </p>
+                <div class="table-wrap" style="margin-top:16px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Threshold</th>
+                                <th>Accuracy</th>
+                                <th>Bal. Acc</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                                <th>Flagged rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="threshold-table-body">
+                            <tr><td colspan="7">Loading threshold curve...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
         </div>
 
         <div class="page-footer">
-            Full-page analytics view for easier reading and side-by-side discussion.
+            All metrics are loaded directly from <span class="mono">/api/analytics</span> (generated by <span class="mono">run_ml_pipeline.py</span>).
         </div>
 {% endblock %}
 
