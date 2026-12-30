@@ -371,7 +371,9 @@
                             <!-- Active Model Indicator -->
                             <div>
                                 <p id="left-active-model-info" class="text-sm font-bold text-white leading-snug">
-                                    Gradient Boosting Classifier (AUC: 63.9%)</p>
+                                    Loading champion model...</p>
+                                <p id="left-active-threshold-info" class="text-[11px] text-indigo-300/70 mt-1">
+                                    Decision threshold: --</p>
                             </div>
 
                             <!-- Spline Sparkline Canvas -->
@@ -445,10 +447,11 @@
                                             <select id="vehicle_segment"
                                                 class="w-full bg-[#080d24]/60 border border-white/10 rounded-xl py-3 pl-11 pr-10 text-sm text-white focus:border-[#4DA3FF]/50 focus:ring-2 focus:ring-[#4DA3FF]/15 outline-none transition-all duration-300 appearance-none cursor-pointer">
                                                 <option>Compact SUV / Crossover</option>
-                                                <option>Midsize Sedan</option>
+                                                <option>EV Crossover</option>
                                                 <option>Full-Size Pickup</option>
                                                 <option>Midsize / 3-Row SUV</option>
-                                                <option>EV Crossover</option>
+                                                <option>Midsize Sedan</option>
+                                                <option>Performance / Specialty</option>
                                             </select>
                                             <div
                                                 class="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
@@ -535,11 +538,11 @@
                                         </div>
                                     </div>
 
-                                    <!-- Intent Engagement Score Field -->
+                                    <!-- Computed Intent Engagement Score Field -->
                                     <div class="space-y-2 relative">
                                         <label
-                                            class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Intent
-                                            Engagement Score</label>
+                                            class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Computed
+                                            Intent Engagement Score</label>
                                         <div class="relative group/input">
                                             <div
                                                 class="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within/input:text-[#4DA3FF] transition-colors duration-300">
@@ -554,9 +557,10 @@
                                                     <circle cx="12" cy="12" r="2" fill="currentColor"></circle>
                                                 </svg>
                                             </div>
-                                            <input type="number" id="intent_engagement_score" value="85"
-                                                class="w-full bg-[#080d24]/60 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-white focus:border-[#4DA3FF]/50 focus:ring-2 focus:ring-[#4DA3FF]/15 outline-none transition-all duration-300">
+                                            <input type="text" id="intent_engagement_score" value="0.222" readonly
+                                                class="w-full bg-[#080d24]/40 border border-white/10 rounded-xl py-3 pl-11 pr-4 text-sm text-cyan-300 font-mono outline-none cursor-default">
                                         </div>
+                                        <p class="text-[10px] text-gray-500">Auto-computed as <span class="font-mono">intent / (days + 1)</span> to match training.</p>
                                     </div>
 
                                     <!-- Premium Glowing Submit Button -->
@@ -589,6 +593,7 @@
                                                 Pending
                                             </div>
                                         </div>
+                                        <p id="prediction-meta" class="text-[11px] text-gray-400 text-center mt-3"></p>
                                     </div>
                                 </div>
                             </div>
@@ -638,24 +643,23 @@
                                     <span
                                         class="inline-flex items-center px-1.5 py-0.2 rounded text-[8px] font-bold bg-green-500/10 text-green-400 border border-green-500/20">ONLINE</span>
                                 </div>
-                                <p class="text-sm font-bold text-white mt-0.5">Gradient Boosting Classifier <span
-                                        class="text-[#22D3EE] font-medium text-xs">(Champion Model)</span></p>
+                                <p id="active-champion-banner" class="text-sm font-bold text-white mt-0.5">Loading champion model... <span
+                                        class="text-[#22D3EE] font-medium text-xs">(Selected via CV)</span></p>
                             </div>
                         </div>
 
                         <div class="flex items-center gap-6 text-[10px] text-gray-400 relative z-10">
                             <div>
                                 <span
-                                    class="block font-semibold uppercase tracking-wider text-[9px] text-indigo-300/40">Using
-                                    Dataset</span>
-                                <span class="font-bold text-white mt-0.5 block">auto_marketing_01.csv</span>
+                                    class="block font-semibold uppercase tracking-wider text-[9px] text-indigo-300/40">Dataset</span>
+                                <span id="active-dataset-info" class="font-bold text-white mt-0.5 block">63,856 rows</span>
                             </div>
                             <div class="h-6 w-px bg-white/10"></div>
                             <div>
                                 <span
-                                    class="block font-semibold uppercase tracking-wider text-[9px] text-indigo-300/40">Primary
+                                    class="block font-semibold uppercase tracking-wider text-[9px] text-indigo-300/40">Selection
                                     Metric</span>
-                                <span class="font-bold text-white mt-0.5 block">F1 & ROC Optimized</span>
+                                <span class="font-bold text-white mt-0.5 block">CV ROC-AUC &amp; PR-AUC</span>
                             </div>
                             <div class="h-6 w-px bg-white/10"></div>
                             <div>
@@ -663,7 +667,7 @@
                                     class="block font-semibold uppercase tracking-wider text-[9px] text-indigo-300/40">Primary
                                     Goal</span>
                                 <span class="font-bold text-green-400 mt-0.5 block flex items-center gap-1">
-                                    <span class="w-1 h-1 rounded-full bg-green-400"></span> Maximize Lead ROI
+                                    <span class="w-1 h-1 rounded-full bg-green-400"></span> Prioritize Buyers
                                 </span>
                             </div>
                         </div>
@@ -672,7 +676,7 @@
                     <!-- Top KPI Metrics Cards Section -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-                        <!-- KPI Card 1: Best Model Accuracy -->
+                        <!-- KPI Card 1: Champion Recall -->
                         <div
                             class="glass-card rounded-3xl p-6 border border-white/5 relative overflow-hidden group shadow-[0_15px_30px_rgba(0,0,0,0.4)] flex justify-between items-center">
                             <div
@@ -688,22 +692,17 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <p class="text-xs font-bold text-indigo-300/60 uppercase tracking-wider">Best Model
-                                        Accuracy</p>
+                                    <p class="text-xs font-bold text-indigo-300/60 uppercase tracking-wider">Champion
+                                        Recall</p>
                                     <div class="flex items-baseline gap-2 mt-1">
                                         <p class="text-3xl sm:text-4xl font-black text-white tracking-tight"
-                                            id="stat-accuracy">--%</p>
-                                        <span
-                                            class="text-[10px] font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-inner">
-                                            <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd"
-                                                    d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L7 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0L10 10.586 13.586 7H12z"
-                                                    clip-rule="evenodd"></path>
-                                            </svg>
-                                            12.4%
+                                            id="stat-recall">--%</p>
+                                        <span id="stat-roc-chip"
+                                            class="whitespace-nowrap shrink-0 text-[10px] font-bold text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-inner">
+                                            AUC --
                                         </span>
                                     </div>
-                                    <p class="text-[9px] text-gray-500 mt-0.5">vs last model version</p>
+                                    <p id="stat-recall-note" class="text-[9px] text-gray-500 mt-0.5">positive cases captured at active threshold</p>
                                 </div>
                             </div>
                             <!-- Mini Sparkline Graph -->
@@ -712,7 +711,7 @@
                             </div>
                         </div>
 
-                        <!-- KPI Card 2: Top Model F1-Score -->
+                        <!-- KPI Card 2: Champion F1-Score -->
                         <div
                             class="glass-card rounded-3xl p-6 border border-white/5 relative overflow-hidden group shadow-[0_15px_30px_rgba(0,0,0,0.4)] flex justify-between items-center">
                             <div
@@ -728,17 +727,17 @@
                                     </svg>
                                 </div>
                                 <div>
-                                    <p class="text-xs font-bold text-indigo-300/60 uppercase tracking-wider">Top Model
+                                    <p class="text-xs font-bold text-indigo-300/60 uppercase tracking-wider">Champion
                                         F1-Score</p>
                                     <div class="flex items-baseline gap-2 mt-1">
                                         <p class="text-3xl sm:text-4xl font-black text-white tracking-tight"
                                             id="stat-f1">--</p>
-                                        <span
-                                            class="text-[9px] font-semibold text-[#8B5CF6] bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-inner">
-                                            Good Balance
+                                        <span id="stat-pr-chip"
+                                            class="whitespace-nowrap shrink-0 text-[9px] font-semibold text-[#8B5CF6] bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-inner">
+                                            PR-AUC --
                                         </span>
                                     </div>
-                                    <p class="text-[9px] text-gray-500 mt-0.5">optimal threshold config</p>
+                                    <p id="stat-f1-note" class="text-[9px] text-gray-500 mt-0.5">OOF-tuned decision threshold</p>
                                 </div>
                             </div>
                             <!-- Mini Sparkline Graph -->
@@ -965,23 +964,32 @@
             "certified_preowned_vs_new_intent_context": "New Vehicle Focus",
             "credit_availability_consumer_stress_band": "Benign",
             "multicultural_locale_creative_match_flag": "No",
-            "recent_engagement_flag": "0",
-            "high_intent_flag": "0",
             "activity_month_num": 6
         };
+
+        // Live preview of the server-side intent_engagement_score formula
+        function updateDerivedScorePreview() {
+            const intent = parseFloat(document.getElementById('shopper_intent_decile').value);
+            const days = parseFloat(document.getElementById('days_since_last_brand_engagement').value);
+            const scoreEl = document.getElementById('intent_engagement_score');
+            if (!scoreEl || Number.isNaN(intent) || Number.isNaN(days) || days < 0) return;
+            scoreEl.value = (intent / (days + 1)).toFixed(4);
+        }
+        document.getElementById('shopper_intent_decile').addEventListener('input', updateDerivedScorePreview);
+        document.getElementById('days_since_last_brand_engagement').addEventListener('input', updateDerivedScorePreview);
+        updateDerivedScorePreview();
 
         // Form prediction submission handling
         document.getElementById('prediction-form').addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            // Build prediction payload matching schema exactly
+            // Build prediction payload matching schema exactly (derived features computed server-side)
             const payload = {
                 ...defaultFeatures,
                 vehicle_segment: document.getElementById('vehicle_segment').value,
-                shopper_intent_decile: parseInt(document.getElementById('shopper_intent_decile').value),
+                shopper_intent_decile: parseInt(document.getElementById('shopper_intent_decile').value, 10),
                 powertrain_focus: document.getElementById('powertrain_focus').value,
-                days_since_last_brand_engagement: parseInt(document.getElementById('days_since_last_brand_engagement').value),
-                intent_engagement_score: parseFloat(document.getElementById('intent_engagement_score').value)
+                days_since_last_brand_engagement: parseInt(document.getElementById('days_since_last_brand_engagement').value, 10)
             };
 
             const btn = e.target.querySelector('button');
@@ -999,10 +1007,14 @@
                 });
 
                 const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.detail || 'Prediction request failed');
+                }
 
                 const resultContainer = document.getElementById('result-container');
                 const probValue = document.getElementById('probability-value');
                 const badge = document.getElementById('prediction-badge');
+                const metaEl = document.getElementById('prediction-meta');
 
                 resultContainer.classList.remove('hidden');
                 resultContainer.classList.add('animate-fade-in');
@@ -1011,17 +1023,22 @@
                 probValue.innerText = `${probPercent}%`;
 
                 if (data.prediction === 1) {
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-400 animate-ping"></span> High Likelihood`;
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-400 animate-ping"></span> ${data.priority_tier || 'High Likelihood'}`;
                     badge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase bg-green-500/10 text-green-400 border border-green-500/30 shadow-[0_0_15px_rgba(74,222,128,0.15)]";
                     probValue.className = "text-5xl font-black mb-2 text-green-400 tracking-tight drop-shadow-[0_0_15px_rgba(74,222,128,0.3)]";
                 } else {
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> Low Likelihood`;
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> ${data.priority_tier || 'Low Likelihood'}`;
                     badge.className = "inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold tracking-wide uppercase bg-red-500/10 text-red-400 border border-red-500/30 shadow-[0_0_15px_rgba(248,113,113,0.15)]";
                     probValue.className = "text-5xl font-black mb-2 text-red-400 tracking-tight drop-shadow-[0_0_15px_rgba(248,113,113,0.3)]";
                 }
 
+                if (metaEl) {
+                    const thrPct = (data.threshold_used * 100).toFixed(1);
+                    metaEl.innerText = `Model: ${data.model_name} · Threshold: ${thrPct}%`;
+                }
+
             } catch (error) {
-                alert("Error making prediction. See console.");
+                alert(`Error making prediction: ${error.message}`);
                 console.error(error);
             } finally {
                 btn.innerHTML = originalHTML;
@@ -1035,29 +1052,55 @@
                 const response = await fetch('/api/analytics');
                 const data = await response.json();
 
-                if (data.error) {
-                    console.error("Analytics error:", data.error);
+                if (!response.ok || data.error || data.detail) {
+                    console.error("Analytics error:", data.error || data.detail);
                     return;
                 }
 
                 // Detect current theme for chart color adaptation
                 const isLightMode = document.body.classList.contains('light-theme');
 
-                // Cache results in global scope for modal comparison table
+                // Cache results in global scope
                 activeModelResults = data.model_results;
 
-                // Update Metric Values in Cards
-                const gbmModel = data.model_results.find(m => m.Model.includes('Gradient Boosting')) || data.model_results[0];
-                document.getElementById('stat-accuracy').innerText = `${(gbmModel.Accuracy * 100).toFixed(1)}%`;
-                document.getElementById('stat-f1').innerText = gbmModel['F1-Score'].toFixed(3);
+                // Select the ACTUAL champion returned by the pipeline
+                const championModel = data.model_results.find(
+                    m => m.Selected === true || String(m.Selected).toLowerCase() === 'true' || m.Model === data.champion_model
+                ) || data.model_results[0];
 
-                // Update Left Model Status Card dynamically
-                document.getElementById('left-active-model-info').innerText = `${gbmModel.Model} (AUC: ${(gbmModel['ROC-AUC'] * 100).toFixed(1)}%)`;
-                drawSparkline('left-model-sparkline', [0.55, 0.58, 0.57, 0.60, 0.59, 0.62, gbmModel['ROC-AUC']], '#8B5CF6', '#8B5CF6');
+                const threshold = Number(data.decision_threshold ?? championModel.Threshold ?? 0.5);
 
-                // Draw premium sparklines
-                drawSparkline('sparkline-accuracy', [66, 68, 67, 70, 71, 70, 73, gbmModel.Accuracy * 100], '#22D3EE', '#22D3EE');
-                drawSparkline('sparkline-f1', [0.012, 0.024, 0.018, 0.031, 0.033, 0.028, gbmModel['F1-Score']], '#8B5CF6', '#8B5CF6');
+                // Update Metric Values in Cards honestly
+                document.getElementById('stat-recall').innerText = `${(championModel.Recall * 100).toFixed(1)}%`;
+                document.getElementById('stat-roc-chip').innerText = `AUC ${championModel['ROC-AUC'].toFixed(3)}`;
+                document.getElementById('stat-recall-note').innerText = `accuracy ${(championModel.Accuracy * 100).toFixed(1)}% · bal. acc ${(championModel['Balanced Accuracy'] * 100).toFixed(1)}%`;
+
+                document.getElementById('stat-f1').innerText = championModel['F1-Score'].toFixed(3);
+                document.getElementById('stat-pr-chip').innerText = `PR-AUC ${Number(championModel['PR-AUC'] || 0).toFixed(3)}`;
+                document.getElementById('stat-f1-note').innerText = `threshold ${threshold.toFixed(3)} · precision ${(championModel.Precision * 100).toFixed(1)}%`;
+
+                // Update Banner & Left Model Status Card dynamically
+                const bannerEl = document.getElementById('active-champion-banner');
+                if (bannerEl) {
+                    bannerEl.innerHTML = `${championModel.Model} <span class="text-[#22D3EE] font-medium text-xs">(Selected Champion)</span>`;
+                }
+                const datasetEl = document.getElementById('active-dataset-info');
+                if (datasetEl && data.dataset?.rows) {
+                    datasetEl.innerText = `${Number(data.dataset.rows).toLocaleString()} rows`;
+                }
+                document.getElementById('left-active-model-info').innerText = `${championModel.Model} (AUC: ${(championModel['ROC-AUC'] * 100).toFixed(1)}%)`;
+                const thrEl = document.getElementById('left-active-threshold-info');
+                if (thrEl) {
+                    thrEl.innerText = `Threshold: ${threshold.toFixed(3)} · Recall: ${(championModel.Recall * 100).toFixed(1)}%`;
+                }
+
+                // Draw sparklines directly from real model comparison metrics
+                const recallSeries = data.model_results.map(m => Number(m.Recall) * 100);
+                const f1Series = data.model_results.map(m => Number(m['F1-Score']));
+                const aucSeries = data.model_results.map(m => Number(m['ROC-AUC']));
+                drawSparkline('left-model-sparkline', aucSeries, '#8B5CF6', '#8B5CF6');
+                drawSparkline('sparkline-accuracy', recallSeries, '#22D3EE', '#22D3EE');
+                drawSparkline('sparkline-f1', f1Series, '#8B5CF6', '#8B5CF6');
 
                 // Handle corporate firewall / offline Chart.js blocks gracefully
                 if (typeof Chart === 'undefined') {
@@ -1156,28 +1199,30 @@
 
                 const modelCtx = document.getElementById('modelChart').getContext('2d');
 
-                // Build dynamic gradients based on the model names returned by FastAPI
-                const backgrounds = models.map((modelName) => {
+                // Build dynamic gradients based on the actual selected champion
+                const backgrounds = data.model_results.map((m) => {
                     const grad = modelCtx.createLinearGradient(0, 300, 0, 0);
-                    if (modelName.includes('Gradient Boosting')) {
-                        grad.addColorStop(0, 'rgba(77, 163, 255, 0.2)'); // electric blue
-                        grad.addColorStop(1, '#22D3EE');               // cyan glow
+                    const isChamp = m.Selected === true || String(m.Selected).toLowerCase() === 'true' || m.Model === data.champion_model;
+                    if (isChamp) {
+                        grad.addColorStop(0, 'rgba(77, 163, 255, 0.25)');
+                        grad.addColorStop(1, '#22D3EE');
                         return grad;
-                    } else if (modelName.includes('Random Forest') || modelName.includes('XGBoost')) {
-                        grad.addColorStop(0, 'rgba(99, 102, 241, 0.2)'); // indigo
-                        grad.addColorStop(1, '#8B5CF6');               // purple glow
+                    } else if (m.Model.includes('Dummy')) {
+                        grad.addColorStop(0, 'rgba(100, 116, 139, 0.15)');
+                        grad.addColorStop(1, '#64748b');
                         return grad;
                     } else {
-                        grad.addColorStop(0, 'rgba(139, 92, 246, 0.2)'); // purple
-                        grad.addColorStop(1, '#EC4899');               // pink glow
+                        grad.addColorStop(0, 'rgba(139, 92, 246, 0.2)');
+                        grad.addColorStop(1, '#8B5CF6');
                         return grad;
                     }
                 });
 
-                const borderColors = models.map((modelName) => {
-                    if (modelName.includes('Gradient Boosting')) return '#22D3EE';
-                    if (modelName.includes('Random Forest') || modelName.includes('XGBoost')) return '#8B5CF6';
-                    return '#EC4899';
+                const borderColors = data.model_results.map((m) => {
+                    const isChamp = m.Selected === true || String(m.Selected).toLowerCase() === 'true' || m.Model === data.champion_model;
+                    if (isChamp) return '#22D3EE';
+                    if (m.Model.includes('Dummy')) return '#64748b';
+                    return '#8B5CF6';
                 });
 
                 // Destroy old instance if exists to prevent Chart.js "Canvas is already in use" errors
@@ -1188,7 +1233,10 @@
                 window.myModelChart = new Chart(modelCtx, {
                     type: 'bar',
                     data: {
-                        labels: models.map(m => m.includes('Gradient Boosting') ? m + ' (Best Model)' : m),
+                        labels: data.model_results.map(m => {
+                            const isChamp = m.Selected === true || String(m.Selected).toLowerCase() === 'true' || m.Model === data.champion_model;
+                            return isChamp ? `${m.Model} ★` : m.Model;
+                        }),
                         datasets: [{
                             label: 'ROC-AUC Score',
                             data: rocAucs,
@@ -1196,7 +1244,7 @@
                             borderColor: borderColors,
                             borderWidth: 2,
                             borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 0, bottomRight: 0 },
-                            barThickness: 50
+                            barThickness: 38
                         }]
                     },
                     options: {
@@ -1235,368 +1283,6 @@
             }
         }
 
-
-
-        // Modal utility functions
-        function openModal(title, htmlContent) {
-            const modal = document.getElementById('dashboard-modal');
-            const modalTitle = document.getElementById('modal-title');
-            const modalContent = document.getElementById('modal-content');
-
-            modalTitle.innerHTML = title;
-            modalContent.innerHTML = htmlContent;
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeModal() {
-            const modal = document.getElementById('dashboard-modal');
-            modal.classList.remove('flex');
-            modal.classList.add('hidden');
-        }
-
-        // Close modal when clicking outside the dialog content box safely
-        const modalElement = document.getElementById('dashboard-modal');
-        if (modalElement) {
-            modalElement.addEventListener('click', function (e) {
-                if (e.target === this) {
-                    closeModal();
-                }
-            });
-        }
-
-        // Dedicated modal click content generators
-        function showFeaturesModal() {
-            window.location.href = '/features';
-            return;
-            const title = `
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500/15 to-blue-500/15 border border-cyan-500/30 flex items-center justify-center text-[#22D3EE] shadow-[0_0_15px_rgba(34,211,238,0.15)] shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                </div>
-                <span>Lead Classification Features & Attributes</span>
-            `;
-            const html = `
-                <div class="space-y-4">
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        These are the primary variables inputted into the FastAPI champion scoring pipeline to assess prospect purchase readiness.
-                    </p>
-                    
-                    <div class="overflow-x-auto rounded-2xl border border-white/5 bg-[#080d24]/60 mt-4">
-                        <table class="w-full text-xs text-left border-collapse">
-                            <thead>
-                                <tr class="bg-white/5 border-b border-white/10 text-indigo-200 uppercase tracking-wider font-bold text-[10px]">
-                                    <th class="py-3 px-4">Attribute Name</th>
-                                    <th class="py-3 px-4">Category</th>
-                                    <th class="py-3 px-4">Description / Value Range</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-white/5 text-[11px]">
-                                <tr>
-                                    <td class="py-3 px-4 text-white font-bold font-mono">vehicle_segment</td>
-                                    <td class="py-3 px-4 text-[#22D3EE] font-semibold">Categorical</td>
-                                    <td class="py-3 px-4 text-gray-400">Class target of the consumer (SUV, Sedan, Truck, EV, Luxury, Hybrid)</td>
-                                </tr>
-                                <tr class="bg-white/[0.01]">
-                                    <td class="py-3 px-4 text-white font-bold font-mono">shopper_intent_decile</td>
-                                    <td class="py-3 px-4 text-purple-400 font-semibold">Numerical</td>
-                                    <td class="py-3 px-4 text-gray-400">Calculated intent decile (1 to 10), higher equals active consideration</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-3 px-4 text-white font-bold font-mono">powertrain_focus</td>
-                                    <td class="py-3 px-4 text-[#22D3EE] font-semibold">Categorical</td>
-                                    <td class="py-3 px-4 text-gray-400">Consumer drivetrain preference (ICE, Hybrid, BEV/Electric)</td>
-                                </tr>
-                                <tr class="bg-white/[0.01]">
-                                    <td class="py-3 px-4 text-white font-bold font-mono">days_since_last_brand_engagement</td>
-                                    <td class="py-3 px-4 text-purple-400 font-semibold">Numerical</td>
-                                    <td class="py-3 px-4 text-gray-400">Days since last digital or dealer campaign engagement recency</td>
-                                </tr>
-                                <tr>
-                                    <td class="py-3 px-4 text-white font-bold font-mono">intent_engagement_score</td>
-                                    <td class="py-3 px-4 text-purple-400 font-semibold">Numerical</td>
-                                    <td class="py-3 px-4 text-gray-400">Continuous scoring combining multiple digital touchpoints (0.0 to 100.0)</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    
-                    <div class="p-4 rounded-2xl bg-white/5 border border-white/5 mt-4">
-                        <span class="block font-bold text-white text-xs mb-1.5">Locked Pipeline Defaults</span>
-                        <p class="text-gray-400 text-[11px] leading-relaxed">
-                            To ensure high-performance schema parity, background parameters such as <strong>certified_preowned_vs_new_intent_context</strong>, <strong>incentive_program_pressure_band</strong>, and <strong>multicultural_locale_creative_match_flag</strong> are initialized dynamically via system defaults to prevent feature drift.
-                        </p>
-                    </div>
-                </div>
-            `;
-            openModal(title, html);
-        }
-
-        // Dedicated modal click content generators
-        function showInsightsModal() {
-            window.location.href = '/insights';
-            return;
-            const title = `
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-500/15 to-cyan-500/15 border border-blue-500/30 flex items-center justify-center text-[#22D3EE] shadow-[0_0_15px_rgba(34,211,238,0.15)] shrink-0">
-                    <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                </div>
-                <span>Lead Conversion Insights & Rules</span>
-            `;
-            const html = `
-                <div class="space-y-4">
-                    <div class="p-4 rounded-2xl bg-blue-950/20 border border-blue-500/10 text-xs text-blue-200/80 leading-relaxed font-medium">
-                        💡 <strong>Core Finding:</strong> Shoppers interested in electric vehicle fleets (BEVs and Hybrids) demonstrate a <strong>45% shorter purchase funnel</strong> when their shopper intent score is configured above 80.
-                    </div>
-                    <div class="space-y-4 mt-6">
-                        <div class="flex gap-4">
-                            <span class="w-2 h-2 rounded-full bg-cyan-400 mt-2 shrink-0 animate-ping"></span>
-                            <div>
-                                <h4 class="font-bold text-white text-sm">Engagement Golden Recency Window</h4>
-                                <p class="text-xs text-gray-400 mt-1 leading-relaxed">
-                                    Days since last engagement represents the single highest predictive weight. Leads re-engaged within <strong>5 days</strong> demonstrate a <strong>38% increase</strong> in overall conversion probability. Leaving leads unattended for 10+ days reduces campaign responses.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex gap-4">
-                            <span class="w-2 h-2 rounded-full bg-purple-400 mt-2 shrink-0 animate-ping"></span>
-                            <div>
-                                <h4 class="font-bold text-white text-sm">Target Intent Thresholds</h4>
-                                <p class="text-xs text-gray-400 mt-1 leading-relaxed">
-                                    Intent scores above <strong>80</strong> represent purchase readiness. Leads in this decile should be directly assigned to high-touch CRM specialists and registered for premium <strong>1:1 Next-Best-Offer</strong> financing campaigns.
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex gap-4">
-                            <span class="w-2 h-2 rounded-full bg-indigo-400 mt-2 shrink-0 animate-ping"></span>
-                            <div>
-                                <h4 class="font-bold text-white text-sm">Multicultural Target Optimization</h4>
-                                <p class="text-xs text-gray-400 mt-1 leading-relaxed">
-                                    Matching creative assets with multicultural tags (Multicultural Match Flag) leads to an average **11% increase** in overall conversion rates in primary metro regional markets.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
-            openModal(title, html);
-        }
-
-        function showChartsModal() {
-            window.location.href = '/model-analytics';
-            return;
-            const title = `
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500/15 to-purple-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-[0_0_15px_rgba(139,92,246,0.15)] shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
-                </div>
-                <span>Model Comparative Analytics Leaderboard</span>
-            `;
-
-            let tableRows = '';
-            if (activeModelResults && activeModelResults.length > 0) {
-                activeModelResults.forEach(m => {
-                    const isBest = m.Model.includes('Gradient Boosting');
-                    tableRows += `
-                        <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors duration-150 ${isBest ? 'bg-green-500/5' : ''}">
-                            <td class="py-3 px-4 text-white font-semibold flex items-center gap-2">
-                                ${m.Model}
-                                ${isBest ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded text-[8px] font-bold bg-green-500/20 text-green-400 border border-green-500/30">CHAMPION</span>' : ''}
-                            </td>
-                            <td class="py-3 px-4 text-center text-gray-300 font-medium">${(m.Accuracy * 100).toFixed(1)}%</td>
-                            <td class="py-3 px-4 text-center text-gray-400">${m.Precision.toFixed(3)}</td>
-                            <td class="py-3 px-4 text-center text-gray-400">${m.Recall.toFixed(3)}</td>
-                            <td class="py-3 px-4 text-center text-gray-300 font-medium">${m['F1-Score'].toFixed(3)}</td>
-                            <td class="py-3 px-4 text-center text-[#22D3EE] font-semibold">${m['ROC-AUC'].toFixed(3)}</td>
-                        </tr>
-                    `;
-                });
-            } else {
-                tableRows = `
-                    <tr>
-                        <td colspan="6" class="py-6 text-center text-gray-500 font-medium">No diagnostic metrics loaded from the server API.</td>
-                    </tr>
-                `;
-            }
-
-            const html = `
-                <div class="space-y-4">
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        Evaluated statistics comparing all classifier algorithms trained on the current lead conversion attributes. The Gradient Boosting classifier represents our champion model due to optimized F1 and Accuracy levels.
-                    </p>
-                    
-                    <div class="overflow-x-auto rounded-2xl border border-white/5 bg-[#080d24]/60 mt-4 shadow-inner">
-                        <table class="w-full text-xs text-left border-collapse">
-                            <thead>
-                                <tr class="bg-white/5 border-b border-white/10 text-indigo-200 uppercase tracking-wider font-bold text-[10px]">
-                                    <th class="py-3 px-4">Classifier Model</th>
-                                    <th class="py-3 px-4 text-center">Accuracy</th>
-                                    <th class="py-3 px-4 text-center">Precision</th>
-                                    <th class="py-3 px-4 text-center">Recall</th>
-                                    <th class="py-3 px-4 text-center">F1-Score</th>
-                                    <th class="py-3 px-4 text-center">ROC-AUC</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-white/5 font-mono text-[11px]">
-                                ${tableRows}
-                            </tbody>
-                        </table>
-                    </div>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-xs">
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5 leading-relaxed">
-                            <span class="block font-bold text-white mb-1.5">What is ROC-AUC?</span>
-                            <p class="text-gray-400 text-[11px]">ROC-AUC measures the probability that the classifier ranks a random positive buyer higher than a random negative non-buyer. Gradient Boosting performs at 0.639 ROC-AUC.</p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5 leading-relaxed">
-                            <span class="block font-bold text-white mb-1.5">Why optimize for F1-Score?</span>
-                            <p class="text-gray-400 text-[11px]">F1 is the harmonic mean of precision and recall. Optimizing F1 minimizes false positives, protecting sales outreach budgets by focusing exclusively on responsive prospects.</p>
-                        </div>
-                    </div>
-                </div>
-            `;
-            openModal(title, html);
-        }
-
-        function showAudienceModal() {
-            window.location.href = '/audience';
-            return;
-            const title = `
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-500/15 to-indigo-500/15 border border-purple-500/30 flex items-center justify-center text-[#8B5CF6] shadow-[0_0_15px_rgba(139,92,246,0.15)] shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                </div>
-                <span>Lead Audience & Geographic Demographics</span>
-            `;
-            const html = `
-                <div class="space-y-4">
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        A geographic and channel conversion audit compiled from model prediction history logs. Major metropolitan core hubs represent our strongest conversion corridors.
-                    </p>
-                    <div class="grid grid-cols-3 gap-3 my-4">
-                        <div class="p-4 rounded-2xl bg-[#080d24]/60 border border-white/5 text-center">
-                           <span class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider">Major Metro</span>
-                           <span class="block text-2xl font-black text-white mt-1">58.4%</span>
-                           <span class="text-[9px] font-bold text-green-400 mt-1 block">Primary Core</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-[#080d24]/60 border border-white/5 text-center">
-                           <span class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider">Suburban</span>
-                           <span class="block text-2xl font-black text-white mt-1">31.8%</span>
-                           <span class="text-[9px] font-bold text-[#22D3EE] mt-1 block">Steady Growth</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-[#080d24]/60 border border-white/5 text-center">
-                           <span class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider">Rural / Tier 3</span>
-                           <span class="block text-2xl font-black text-white mt-1">9.8%</span>
-                           <span class="text-[9px] font-bold text-gray-500 mt-1 block">Attribution</span>
-                        </div>
-                    </div>
-                    <div class="space-y-3 mt-4 text-xs">
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5 flex justify-between items-center">
-                            <span class="font-bold text-white">Paid Social Lead Attribution</span>
-                            <span class="text-gray-400 text-xs">Primary entry point driver (34.2%)</span>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5 flex justify-between items-center">
-                            <span class="font-bold text-white">OEM Integrated Portal & CRM Funnels</span>
-                            <span class="text-[#22D3EE] font-bold text-xs">Attributed highest quality leads (0.42 F1)</span>
-                        </div>
-                    </div>
-                </div>
-            `;
-            openModal(title, html);
-        }
-
-        function showTargetsModal() {
-            window.location.href = '/conquest-targets';
-            return;
-            const title = `
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-500/15 to-indigo-500/15 border border-blue-500/30 flex items-center justify-center text-[#22D3EE] shadow-[0_0_15px_rgba(77,163,255,0.2)] shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-                </div>
-                <span>Conquest Targets & Market Pressure Analysis</span>
-            `;
-            const html = `
-                <div class="space-y-4">
-                    <p class="text-xs text-gray-400 leading-relaxed">
-                        Diagnostic report detailing key customer segments currently exhibiting intensive competitor conquest activity or product constraints.
-                    </p>
-                    <div class="space-y-3 mt-4 text-xs">
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                            <div class="flex justify-between items-center mb-1.5">
-                                <span class="font-bold text-white text-sm">EV Crossover Segment Conquest</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-red-500/10 text-red-400 border border-red-500/20">HIGH PRESSURE</span>
-                            </div>
-                            <p class="text-gray-400 leading-relaxed text-[11px]">
-                                New EV segment market entries have aggressively conquested our compact electric portfolios, requiring strategic local dealer cash pricing support.
-                            </p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                            <div class="flex justify-between items-center mb-1.5">
-                                <span class="font-bold text-white text-sm">Hybrid/BEV Inventory Allocation</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-yellow-500/10 text-yellow-400 border border-yellow-500/20">TIGHT – UNDER 30 DAYS</span>
-                            </div>
-                            <p class="text-gray-400 leading-relaxed text-[11px]">
-                                Constrained inventory supply across Hybrid/BEV lineups has depressed baseline cash incentives pressure, maintaining standard pricing margins.
-                            </p>
-                        </div>
-                        <div class="p-4 rounded-2xl bg-white/5 border border-white/5">
-                            <div class="flex justify-between items-center mb-1.5">
-                                <span class="font-bold text-white text-sm">Adverse – Rising APR rate environment</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">ADVERSE RATE CAP</span>
-                            </div>
-                            <p class="text-gray-400 leading-relaxed text-[11px]">
-                                High commercial loan rates have impacted baseline sedan sales velocity, driving demand towards low-APR promotional dealer leasing programs.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            `;
-            openModal(title, html);
-        }
-
-
-
-        function showHelpModal() {
-            window.location.href = '/guide';
-            return;
-            const title = `
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500/15 to-purple-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-[0_0_15px_rgba(139,92,246,0.15)] shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
-                </div>
-                <span>Operational Guide & Predictor Interpretation</span>
-            `;
-            const html = `
-                <div class="space-y-4">
-                    <div class="space-y-4 text-xs leading-relaxed">
-                        <div>
-                            <h4 class="font-bold text-white text-sm mb-1">1. Executing Lead Score Predictions</h4>
-                            <p class="text-gray-400 text-[11px]">
-                                Adjust lead parameters in the left prediction form (Vehicle Segment, Shopper Intent Decile, Powertrain, Days Since Engagement, and Intent Score) and click <strong>Analyze Lead</strong>. The ML model scoring service returns predictions immediately.
-                            </p>
-                        </div>
-                        
-                        <div>
-                            <h4 class="font-bold text-white text-sm mb-1.5">2. Interpreting Likelihood Output</h4>
-                            <div class="space-y-2">
-                                <div class="flex items-start gap-2.5">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-green-500/10 text-green-400 border border-green-500/20 shrink-0">HIGH LIKELIHOOD</span>
-                                    <p class="text-gray-400 text-[11px]">Lead probability exceeds the active decision boundary. Assign immediately to premium digital remarketing sequences.</p>
-                                </div>
-                                <div class="flex items-start gap-2.5">
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[9px] font-bold tracking-wide uppercase bg-red-500/10 text-red-400 border border-red-500/20 shrink-0">LOW LIKELIHOOD</span>
-                                    <p class="text-gray-400 text-[11px]">Lead probability sits below the boundary. Place in generic low-cost email nurture sequences.</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div>
-                            <h4 class="font-bold text-white text-sm mb-1">3. Hover Interactive Ticks</h4>
-                            <p class="text-gray-400 text-[11px]">
-                                Chart visualizations are responsive. Hover over vertical/horizontal neon-gradient bars to inspect detailed performance coefficients.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            `;
-            openModal(title, html);
-        }
-
         // Initialize Analytics & Charts robustly across all browser states
         if (document.readyState === 'loading') {
             window.addEventListener('DOMContentLoaded', () => {
@@ -1606,36 +1292,6 @@
             setTimeout(loadAnalytics, 100);
         }
     </script>
-
-    <!-- High Fidelity Glassmorphism Interactive Modal Overlay -->
-    <div id="dashboard-modal"
-        class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/60 backdrop-blur-md">
-        <div
-            class="glass-card max-w-xl w-full rounded-3xl p-6 border border-white/10 relative overflow-hidden animate-fade-in max-h-[85vh] flex flex-col shadow-[0_25px_60px_rgba(0,0,0,0.8)]">
-            <!-- Glowing Top Border Line -->
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#4DA3FF] via-[#6366F1] to-[#8B5CF6]"></div>
-
-            <!-- Modal Header -->
-            <div class="flex items-center justify-between pb-4 border-b border-white/5 mb-6 relative z-10">
-                <h3 id="modal-title" class="text-lg font-bold text-white flex items-center gap-3">
-                    <!-- Dynamic Title -->
-                </h3>
-                <button onclick="closeModal()"
-                    class="text-gray-400 hover:text-white p-1.5 rounded-xl hover:bg-white/5 transition-all outline-none">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                        </path>
-                    </svg>
-                </button>
-            </div>
-
-            <!-- Modal Content (Scrollable Container) -->
-            <div id="modal-content"
-                class="overflow-y-auto pr-2 space-y-6 flex-1 text-sm text-gray-300 leading-relaxed scrollbar-style relative z-10">
-                <!-- Dynamic Content -->
-            </div>
-        </div>
-    </div>
 </body>
 
 </html>
